@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เข้าสู่ระบบคลินิก</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="login-page">
+  <section class="login-shell compact">
+      <div class="card login-card centered">
+        <p class="badge">clinic</p>
+        <h1>เข้าสู่ระบบคลินิก</h1>
+        <p class="muted">กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าสู่ระบบจัดการคลินิก</p>
+        <h2>เข้าสู่ระบบ</h2>
+        <form id="login-form">
+          <input name="username" placeholder="ชื่อผู้ใช้" value="admin" required />
+          <input name="password" type="password" placeholder="รหัสผ่าน" value="password123" required />
+          <button type="submit">เข้าสู่ระบบ</button>
+        </form>
+        <div id="message-box" class="message hidden"></div>
+      </div>
+    </section>
+  <script src="./app.js"></script>
+</body>
+</html>

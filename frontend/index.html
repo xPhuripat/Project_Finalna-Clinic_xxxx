@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดการคลินิก</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="dashboard-page">
+  <main class="content dashboard-only">
+      <section class="hero">
+        <div>
+          <p class="badge">clinic</p>
+          <h1>Dashboard</h1>
+          <p class="muted">จัดการผู้ป่วย การนัดหมาย การวินิจฉัย การรักษา และใบสั่งยา</p>
+        </div>
+        <div class="hero-actions">
+          <div id="auth-info" class="muted small"></div>
+          <button id="refresh-button" class="secondary">รีเฟรชข้อมูล</button>
+          <button id="logout-button" class="danger">ออกจากระบบ</button>
+        </div>
+      </section>
+
+      <section class="grid stats" id="stats"></section>
+      <section id="message-box" class="message hidden"></section>
+
+      <section class="grid panels">
+        <div class="card">
+          <h3 id="patient-form-title">เพิ่มผู้ป่วย</h3>
+          <form id="patient-form">
+            <input name="first_name" placeholder="ชื่อ" required />
+            <input name="last_name" placeholder="นามสกุล" required />
+            <select name="gender" required>
+              <option value="">เพศ</option>
+              <option value="male">ชาย</option>
+              <option value="female">หญิง</option>
+              <option value="other">อื่น ๆ</option>
+            </select>
+            <input name="birth_date" type="date" required />
+            <input name="phone" placeholder="เบอร์โทร" />
+            <textarea name="allergy_note" placeholder="ประวัติแพ้ยา"></textarea>
+            <div class="form-actions">
+              <button type="submit" id="patient-submit-button">บันทึกผู้ป่วย</button>
+              <button type="button" id="patient-cancel-button" class="ghost hidden">ยกเลิกการแก้ไข</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>เพิ่มการวินิจฉัย</h3>
+          <form id="diagnosis-form">
+            <select name="patient_id" id="diagnosis-patient" required></select>
+            <select name="doctor_id" id="diagnosis-doctor" required></select>
+            <textarea name="chief_complaint" placeholder="อาการสำคัญ"></textarea>
+            <textarea name="diagnosis" placeholder="ผลการวินิจฉัย" required></textarea>
+            <textarea name="treatment" placeholder="แนวทางการรักษา" required></textarea>
+            <button type="submit">บันทึกการวินิจฉัย</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>เพิ่มใบสั่งยา</h3>
+          <form id="prescription-form">
+            <select name="diagnosis_id" id="prescription-diagnosis" required></select>
+            <select name="medication_id" id="prescription-medication" required></select>
+            <input name="dosage" placeholder="ขนาดยา" required />
+            <input name="duration_text" placeholder="ระยะเวลาใช้ยา" />
+            <textarea name="instructions" placeholder="วิธีใช้ยา"></textarea>
+            <button type="submit">บันทึกใบสั่งยา</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>เพิ่มการนัดหมาย</h3>
+          <form id="appointment-form">
+            <select name="patient_id" id="appointment-patient" required></select>
+            <select name="doctor_id" id="appointment-doctor" required></select>
+            <input name="appointment_date" type="datetime-local" required />
+            <select name="status">
+              <option value="scheduled">นัดหมายแล้ว</option>
+              <option value="completed">เสร็จสิ้น</option>
+              <option value="cancelled">ยกเลิก</option>
+            </select>
+            <textarea name="note" placeholder="หมายเหตุ"></textarea>
+            <button type="submit">บันทึกการนัดหมาย</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="grid tables">
+        <div class="card">
+          <h3>ข้อมูลผู้ป่วย</h3>
+          <div class="table-wrap"><table id="patients-table"></table></div>
+        </div>
+        <div class="card">
+          <h3>ข้อมูลการนัดหมาย</h3>
+          <div class="table-wrap"><table id="appointments-table"></table></div>
+        </div>
+        <div class="card">
+          <h3>ข้อมูลการวินิจฉัย</h3>
+          <div class="table-wrap"><table id="diagnoses-table"></table></div>
+        </div>
+        <div class="card">
+          <h3>ข้อมูลใบสั่งยา</h3>
+          <div class="table-wrap"><table id="prescriptions-table"></table></div>
+        </div>
+      </section>
+    </main>
+  <script src="./app.js"></script>
+</body>
+</html>
