@@ -144,6 +144,13 @@ form {
   gap: 10px;
 }
 
+.field-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
 .form-actions {
   display: flex;
   gap: 10px;

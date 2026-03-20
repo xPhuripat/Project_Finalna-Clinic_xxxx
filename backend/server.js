@@ -1,5 +1,4 @@
-require("dotenv").config()
-
+const path = require("path")
 const express = require("express")
 const cors = require("cors")
 
@@ -15,6 +14,7 @@ const { notFound, errorHandler } = require("./src/middleware/errorMiddleware")
 
 const app = express()
 const PORT = process.env.PORT || 5000
+const frontendPath = path.join(__dirname, "..", "frontend")
 
 app.use(
   cors({
@@ -22,9 +22,10 @@ app.use(
   })
 )
 app.use(express.json())
+app.use(express.static(frontendPath))
 
 app.get("/", (req, res) => {
-  res.json({ message: "Clinic API is running" })
+  res.sendFile(path.join(frontendPath, "login.html"))
 })
 
 app.use("/api/auth", authRoutes)
@@ -41,4 +42,5 @@ app.use(errorHandler)
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
+  console.log(`Web: http://localhost:${PORT}`)
 })
