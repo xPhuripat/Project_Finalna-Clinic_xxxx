@@ -1,8 +1,7 @@
 const API_BASE_URL = "http://localhost:5000/api"
 
 const state = {
-  token: localStorage.getItem("clinic_token") || "",
-  user: JSON.parse(localStorage.getItem("clinic_user") || "null"),
+  user: { username: "demo", role: "admin" },
   editingPatientId: null,
   patients: [],
   doctors: [],
@@ -15,12 +14,10 @@ const state = {
 const text = {
   labels: {
     select: "กรุณาเลือก",
-    notLoggedIn: "ยังไม่ได้เข้าสู่ระบบ",
-    currentUser: "ผู้ใช้ปัจจุบัน",
-    patients: "ผู้ป่วย",
-    doctors: "แพทย์",
-    appointments: "การนัดหมาย",
-    diagnoses: "การวินิจฉัย"
+    patients: "ผู้ป่วย (Patients)",
+    doctors: "แพทย์ (Doctors)",
+    appointments: "การนัดหมาย (Appointments)",
+    diagnoses: "การวินิจฉัย (Diagnoses)"
   },
   status: {
     scheduled: "นัดหมายแล้ว",
@@ -77,20 +74,10 @@ function bindEvents() {
 
   if (refs.logoutButton) refs.logoutButton.addEventListener("click", logout)
   if (refs.patientCancelButton) refs.patientCancelButton.addEventListener("click", resetPatientForm)
-
-  const refreshButton = document.querySelector("#refresh-button")
-  if (refreshButton) refreshButton.addEventListener("click", loadAllData)
 }
 
 function guardPage() {
-  if (page === "login" && state.token) {
-    window.location.replace("/index.html")
-    return
-  }
-
-  if (page === "dashboard" && !state.token) {
-    window.location.replace("/login.html")
-  }
+  return
 }
 
 async function handleLogin(event) {
@@ -98,25 +85,25 @@ async function handleLogin(event) {
   const body = Object.fromEntries(new FormData(event.target).entries())
 
   try {
-    const response = await request("/auth/login", { method: "POST", body: JSON.stringify(body) }, false)
-    state.token = response.token
-    state.user = response.user
-    localStorage.setItem("clinic_token", state.token)
-    localStorage.setItem("clinic_user", JSON.stringify(state.user))
-    showMessage(`เข้าสู่ระบบสำเร็จ: ${response.user.username}`)
-    setTimeout(() => window.location.replace("/index.html"), 400)
+    const response = await request("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(body)
+    })
+
+    if (response.user?.username !== "admin") {
+      showMessage("อนุญาตให้เฉพาะ admin เข้าใช้งาน", true)
+      return
+    }
+
+    showMessage("เข้าสู่ระบบสำเร็จ")
+    window.location.replace("/index.html")
   } catch (error) {
-    showMessage(error.message, true)
+    showMessage("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง", true)
   }
 }
 
 async function submitForm(event, endpoint) {
   event.preventDefault()
-  if (!state.token) {
-    showMessage("กรุณาเข้าสู่ระบบก่อน", true)
-    return
-  }
-
   const form = event.target
   const body = Object.fromEntries(new FormData(form).entries())
 
@@ -132,11 +119,6 @@ async function submitForm(event, endpoint) {
 
 async function handlePatientSubmit(event) {
   event.preventDefault()
-  if (!state.token) {
-    showMessage("กรุณาเข้าสู่ระบบก่อน", true)
-    return
-  }
-
   const body = Object.fromEntries(new FormData(event.target).entries())
   const isEditing = Boolean(state.editingPatientId)
   const endpoint = isEditing ? `/patients/${state.editingPatientId}` : "/patients"
@@ -153,8 +135,6 @@ async function handlePatientSubmit(event) {
 }
 
 async function loadAllData() {
-  if (!state.token) return
-
   try {
     const [summary, patients, doctors, appointments, diagnoses, medications, prescriptions] = await Promise.all([
       request("/dashboard/summary"),
@@ -181,12 +161,11 @@ async function loadAllData() {
   }
 }
 
-async function request(endpoint, options = {}, needsAuth = true) {
+async function request(endpoint, options = {}) {
   const headers = {
     "Content-Type": "application/json",
     ...(options.headers || {})
   }
-  if (needsAuth && state.token) headers.Authorization = `Bearer ${state.token}`
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers })
   const data = await response.json()
@@ -196,18 +175,16 @@ async function request(endpoint, options = {}, needsAuth = true) {
 
 function renderAuthState() {
   if (!refs.authInfo) return
-  refs.authInfo.textContent = state.user
-    ? `${text.labels.currentUser}: ${state.user.username} (${translateRole(state.user.role)})`
-    : text.labels.notLoggedIn
+  refs.authInfo.textContent = ""
 }
 
 function renderStats(summary) {
   if (!refs.stats) return
   refs.stats.innerHTML = [
-    [`${text.labels.patients}`, summary.totalPatients],
-    [`${text.labels.doctors}`, summary.totalDoctors],
-    [`${text.labels.appointments}`, summary.totalAppointments],
-    [`${text.labels.diagnoses}`, summary.totalDiagnoses]
+    [text.labels.patients, summary.totalPatients],
+    [text.labels.doctors, summary.totalDoctors],
+    [text.labels.appointments, summary.totalAppointments],
+    [text.labels.diagnoses, summary.totalDiagnoses]
   ]
     .map(([label, value]) => `<div class="stat"><div class="muted small">${label}</div><strong>${value}</strong></div>`)
     .join("")
@@ -215,9 +192,9 @@ function renderStats(summary) {
 
 function renderSelectOptions() {
   fillSelect("#appointment-patient", state.patients, (item) => `${item.first_name} ${item.last_name}`)
-  fillSelect("#appointment-doctor", state.doctors, (item) => `${item.name} - ${item.specialization}`)
+  fillSelect("#appointment-doctor", state.doctors, (item) => item.name)
   fillSelect("#diagnosis-patient", state.patients, (item) => `${item.first_name} ${item.last_name}`)
-  fillSelect("#diagnosis-doctor", state.doctors, (item) => `${item.name} - ${item.specialization}`)
+  fillSelect("#diagnosis-doctor", state.doctors, (item) => item.name)
   fillSelect("#prescription-diagnosis", state.diagnoses, (item) => `${item.patient_name} / ${item.diagnosis}`)
   fillSelect("#prescription-medication", state.medications, (item) => item.name)
 }
@@ -303,16 +280,7 @@ function translateGender(gender) {
   return text.gender[gender] || gender
 }
 
-function translateRole(role) {
-  if (role === "admin") return "ผู้ดูแลระบบ"
-  if (role === "doctor") return "แพทย์"
-  if (role === "staff") return "เจ้าหน้าที่"
-  return role
-}
-
 function logout() {
-  localStorage.removeItem("clinic_token")
-  localStorage.removeItem("clinic_user")
   window.location.replace("/login.html")
 }
 
@@ -349,12 +317,12 @@ function editPatient(patientId) {
 }
 
 async function deletePatient(patientId) {
-  const confirmed = window.confirm("ต้องการลบผู้ป่วยพร้อมประวัติที่เกี่ยวข้องทั้งหมดใช่หรือไม่")
+  const confirmed = window.confirm("ต้องการลบผู้ป่วยและข้อมูลที่เกี่ยวข้องทั้งหมดหรือไม่")
   if (!confirmed) return
 
   try {
     await request(`/patients/${patientId}`, { method: "DELETE" })
-    showMessage("ลบผู้ป่วยและประวัติที่เกี่ยวข้องเรียบร้อย")
+    showMessage("ลบผู้ป่วยเรียบร้อย")
     if (state.editingPatientId === patientId) resetPatientForm()
     loadAllData()
   } catch (error) {

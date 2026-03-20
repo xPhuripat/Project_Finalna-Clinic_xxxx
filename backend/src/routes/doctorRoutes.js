@@ -12,7 +12,7 @@ router.get(
   protect,
   asyncHandler(async (req, res) => {
     const [rows] = await db.execute(
-      "SELECT id, name, specialization, phone, created_at FROM doctors ORDER BY name ASC"
+      "SELECT id, name, phone, created_at FROM doctors ORDER BY name ASC"
     )
     res.json(rows)
   })
@@ -23,11 +23,11 @@ router.post(
   protect,
   authorize("admin"),
   asyncHandler(async (req, res) => {
-    const { name, specialization, phone = null } = req.body
-    requireFields(req.body, ["name", "specialization"])
+    const { name, phone = null } = req.body
+    requireFields(req.body, ["name"])
     const [result] = await db.execute(
-      "INSERT INTO doctors (name, specialization, phone) VALUES (?, ?, ?)",
-      [name, specialization, phone]
+      "INSERT INTO doctors (name, phone) VALUES (?, ?)",
+      [name, phone]
     )
     res.status(201).json({ message: "Doctor created successfully", doctorId: result.insertId })
   })

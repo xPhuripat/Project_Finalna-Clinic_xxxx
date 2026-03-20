@@ -22,12 +22,12 @@ app.use(
   })
 )
 app.use(express.json())
-app.use(express.static(frontendPath))
+app.use(express.static(frontendPath, { index: false }))
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(frontendPath, "login.html"))
 })
-
+//localhost:5000/api/......
 app.use("/api/auth", authRoutes)
 app.use("/api/dashboard", dashboardRoutes)
 app.use("/api/doctors", doctorRoutes)
